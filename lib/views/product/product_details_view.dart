@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+import 'package:forme/core/theme/app_colors.dart';
+import 'package:forme/core/widgets/product_widgets.dart';
+import 'package:forme/models/product.dart';
+import 'package:forme/views/product/widgets/product_gallery.dart';
+import 'package:forme/views/product/widgets/product_info.dart';
+
+class ProductDetailsView extends StatefulWidget {
+  const ProductDetailsView({super.key, required this.product});
+
+  final Product product;
+
+  @override
+  State<ProductDetailsView> createState() => _ProductDetailsViewState();
+}
+
+class _ProductDetailsViewState extends State<ProductDetailsView> {
+  int _image = 0;
+  int _quantity = 1;
+  String _color = 'Cognac';
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final gallery = ProductGallery(
+      images: widget.product.images,
+      selected: _image,
+      onSelected: (index) => setState(() => _image = index),
+    );
+    final info = ProductInfo(
+      product: widget.product,
+      color: _color,
+      quantity: _quantity,
+      onColor: (color) => setState(() => _color = color),
+      onQuantity: (quantity) => setState(() => _quantity = quantity),
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: wide ? 900 : 520),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    CircleAction(icon: Icons.chevron_left, onTap: () => Navigator.maybePop(context)),
+                    Text('Product details', style: shopText(17)),
+                    CircleAction(icon: Icons.favorite_border, onTap: () {}),
+                  ],
+                ),
+                const SizedBox(height: 15),
+                if (wide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: gallery),
+                      const SizedBox(width: 24),
+                      Expanded(child: info),
+                    ],
+                  )
+                else ...[
+                  gallery,
+                  const SizedBox(height: 15),
+                  info,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 8),
+          child: FilledButton(
+            onPressed: () {},
+            child: Text('Add to Cart  |  \$${widget.product.price * _quantity}'),
+          ),
+        ),
+      ),
+    );
+  }
+}

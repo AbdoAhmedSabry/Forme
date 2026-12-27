@@ -6,6 +6,7 @@ import 'package:forme/core/utils/messages.dart';
 import 'package:forme/models/verification_args.dart';
 import 'package:forme/controllers/auth/auth_cubit.dart';
 import 'package:forme/controllers/auth/auth_view_state.dart';
+import 'package:forme/views/home/home_view.dart';
 
 class AuthListener extends StatelessWidget {
   const AuthListener({super.key, required this.child});
@@ -25,7 +26,12 @@ class AuthListener extends StatelessWidget {
           case RecoveryCodeSent(:final email):
             _openVerification(context, email, isSignUp: false);
           case Authenticated():
-            showMessage(context, 'Signed in successfully');
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (_) => const HomeView()),
+              (_) => false,
+            );
+            ;
           case RecoveryVerified():
             showMessage(context, 'Code verified');
           default:
@@ -48,7 +54,8 @@ class AuthListener extends StatelessWidget {
     );
   }
 
-  void _openVerification(BuildContext context, String email, {required bool isSignUp}) {
+  void _openVerification(BuildContext context, String email,
+      {required bool isSignUp}) {
     if (ModalRoute.of(context)?.settings.name == AppRoutes.verification) {
       showMessage(context, 'A new code was sent');
       return;
