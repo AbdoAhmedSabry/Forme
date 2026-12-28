@@ -1,13 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'package:forme/core/theme/app_colors.dart';
 import 'package:forme/core/widgets/product_widgets.dart';
 
 class ProductGallery extends StatelessWidget {
-  const ProductGallery({super.key, required this.images, required this.selected, required this.onSelected});
+  const ProductGallery({
+    super.key,
+    required this.images,
+    required this.selected,
+    required this.onSelected,
+    required this.glbUrl,
+    required this.show3d,
+    required this.onToggle,
+  });
 
   final List<String> images;
   final int selected;
   final ValueChanged<int> onSelected;
+
+  final String? glbUrl;
+  final bool show3d;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -19,15 +32,19 @@ class ProductGallery extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ProductImage(images[selected]),
+              if (show3d && glbUrl != null)
+                ModelViewer(key: ValueKey(glbUrl), src: glbUrl!, cameraControls: true, autoRotate: true)
+              else
+                ProductImage(images.isEmpty ? null : images[selected]),
+              if (glbUrl != null)
               Positioned(
                 left: 12,
                 bottom: 12,
                 child: FilledButton.tonalIcon(
-                  onPressed: () {},
+                  onPressed: onToggle,
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 32), backgroundColor: AppColors.surface),
                   icon: const Icon(Icons.rotate_right, size: 16),
-                  label: const Text('360° view'),
+                  label: Text(show3d ? 'Photos' : '360° view'),
                 ),
               ),
             ],
@@ -52,7 +69,7 @@ class ProductGallery extends StatelessWidget {
                 ),
               ),
             const Spacer(),
-            Text('0${selected + 1} / 0${images.length}', style: shopText(10, FontWeight.w800, AppColors.textSecondary)),
+            if (images.isNotEmpty) Text('0${selected + 1} / 0${images.length}', style: shopText(10, FontWeight.w800, AppColors.textSecondary)),
           ],
         ),
       ],

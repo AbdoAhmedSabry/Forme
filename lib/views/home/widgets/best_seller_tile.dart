@@ -21,7 +21,7 @@ class BestSellerTile extends StatelessWidget {
             side: const BorderSide(color: AppColors.border),
           ),
           contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-          leading: SizedBox(width: 44, height: 42, child: ProductImage(product.images.first)),
+          leading: SizedBox(width: 44, height: 42, child: ProductImage(product.image)),
           title: Text(product.name, style: shopText(13)),
           subtitle: Text(product.material, style: shopText(11, FontWeight.w600, AppColors.textSecondary)),
           trailing: Text('\$${product.price}  →', style: shopText(14, FontWeight.w800, AppColors.primary)),

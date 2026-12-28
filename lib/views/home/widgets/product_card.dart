@@ -26,7 +26,7 @@ class ProductCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ProductImage(product.images.first),
+                      ProductImage(product.image),
                       if (product.isNew)
                         const Positioned(left: 7, top: 7, child: Badge(label: Text('NEW'), backgroundColor: Color(0xFFE94B35))),
                     ],

@@ -1,29 +1,37 @@
+class Variant {
+  Variant.fromMap(Map<String, dynamic> map)
+      : name = map['color_name'],
+        hex = map['color_hex'],
+        images = List<String>.from(map['image_urls'] ?? []),
+        glbUrl = map['glb_url'],
+        usdzUrl = map['usdz_url'];
+
+  final String name;
+  final String hex;
+  final List<String> images;
+  final String? glbUrl;
+  final String? usdzUrl;
+}
+
 class Product {
-  const Product({
-    required this.name,
-    required this.material,
-    required this.category,
-    required this.price,
-    required this.rating,
-    required this.images,
-    this.isNew = false,
-  });
+  Product.fromMap(Map<String, dynamic> map)
+      : name = map['name'],
+        material = map['material'],
+        category = map['categories']['name'],
+        price = map['price'],
+        rating = map['rating'],
+        isNew = map['is_new'],
+        isBestSeller = map['is_best_seller'],
+        variants = (map['product_variants'] as List).map((item) => Variant.fromMap(item)).toList();
 
   final String name;
   final String material;
   final String category;
-  final int price;
-  final double rating;
-  final List<String> images;
+  final num price;
+  final num rating;
   final bool isNew;
+  final bool isBestSeller;
+  final List<Variant> variants;
 
-  static const newArrivals = [
-    Product(name: 'Aster Lounge Chair', material: 'Cognac leather', category: 'Chairs', price: 185, rating: 4.9, images: ['aster', 'aster_front', 'aster_detail'], isNew: true),
-    Product(name: 'Milo Bouclé Sofa', material: 'Ivory bouclé', category: 'Sofas', price: 640, rating: 4.8, images: ['milo']),
-  ];
-
-  static const bestSellers = [
-    Product(name: 'Vale Side Table', material: 'Solid walnut', category: 'Tables', price: 120, rating: 4.8, images: ['vale']),
-    Product(name: 'Luma Table Lamp', material: 'Ivory travertine', category: 'Lighting', price: 89, rating: 4.7, images: ['luma']),
-  ];
+  String? get image => variants.expand((variant) => variant.images).firstOrNull;
 }

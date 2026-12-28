@@ -17,13 +17,19 @@ class ProductDetailsView extends StatefulWidget {
 class _ProductDetailsViewState extends State<ProductDetailsView> {
   int _image = 0;
   int _quantity = 1;
-  String _color = 'Cognac';
+  int _color = 0;
+  bool _show3d = false;
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
+    final variants = widget.product.variants;
+    final variant = variants.isEmpty ? null : variants[_color];
     final gallery = ProductGallery(
-      images: widget.product.images,
+      images: variant?.images ?? [],
+      glbUrl: variant?.glbUrl,
+      show3d: _show3d,
+      onToggle: () => setState(() => _show3d = !_show3d),
       selected: _image,
       onSelected: (index) => setState(() => _image = index),
     );
@@ -31,7 +37,10 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
       product: widget.product,
       color: _color,
       quantity: _quantity,
-      onColor: (color) => setState(() => _color = color),
+      onColor: (color) => setState(() {
+        _color = color;
+        _image = 0;
+      }),
       onQuantity: (quantity) => setState(() => _quantity = quantity),
     );
     return Scaffold(

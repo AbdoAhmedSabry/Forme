@@ -9,9 +9,9 @@ class ProductInfo extends StatelessWidget {
   const ProductInfo({super.key, required this.product, required this.color, required this.quantity, required this.onColor, required this.onQuantity});
 
   final Product product;
-  final String color;
+  final int color;
   final int quantity;
-  final ValueChanged<String> onColor;
+  final ValueChanged<int> onColor;
   final ValueChanged<int> onQuantity;
 
   @override
@@ -38,7 +38,8 @@ class ProductInfo extends StatelessWidget {
           spacing: 24,
           runSpacing: 12,
           children: [
-            ColorSelector(selected: color, onSelected: onColor),
+            if (product.variants.isNotEmpty)
+              ColorSelector(variants: product.variants, selected: color, onSelected: onColor),
             QuantitySelector(quantity: quantity, onChanged: onQuantity),
           ],
         ),

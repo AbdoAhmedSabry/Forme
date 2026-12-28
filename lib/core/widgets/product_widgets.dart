@@ -7,16 +7,16 @@ TextStyle shopText(double size, [FontWeight weight = FontWeight.w800, Color colo
     TextStyle(fontFamily: 'Urbanist', fontSize: size, fontWeight: weight, color: color);
 
 class ProductImage extends StatelessWidget {
-  const ProductImage(this.name, {super.key});
+  const ProductImage(this.url, {super.key});
 
-  final String name;
+  final String? url;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        'assets/images/$name.png',
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.chair_outlined, color: AppColors.primary)),
-      );
+  Widget build(BuildContext context) {
+    const icon = Center(child: Icon(Icons.chair_outlined, color: AppColors.primary));
+    if (url == null) return icon;
+    return Image.network(url!, fit: BoxFit.contain, errorBuilder: (_, __, ___) => icon);
+  }
 }
 
 class CircleAction extends StatelessWidget {
