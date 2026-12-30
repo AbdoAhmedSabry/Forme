@@ -1,3 +1,5 @@
+import 'package:forme/controllers/shop/shop_cubit.dart';
+import 'package:forme/services/shop_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,8 +16,11 @@ Future<void> main() async {
     publishableKey: SupabaseConfig.publishableKey,
   );
   runApp(
-    BlocProvider(
-      create: (_) => AuthCubit(AuthRepository()),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AuthCubit(AuthRepository())),
+        BlocProvider(create: (_) => ShopCubit(ShopRepository())),
+      ],
       child: const FormeApp(),
     ),
   );

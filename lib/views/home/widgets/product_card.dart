@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forme/controllers/shop/shop_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:forme/core/theme/app_colors.dart';
 import 'package:forme/core/widgets/product_widgets.dart';
@@ -26,7 +28,7 @@ class ProductCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ProductImage(product.image),
+                      Hero(tag: product.id, child: ProductImage(product.image)),
                       if (product.isNew)
                         const Positioned(left: 7, top: 7, child: Badge(label: Text('NEW'), backgroundColor: Color(0xFFE94B35))),
                     ],
@@ -46,7 +48,12 @@ class ProductCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('\$${product.price}', style: shopText(17, FontWeight.w800, AppColors.primary)),
-                  CircleAction(icon: Icons.add, onTap: () {}, filled: true, size: 32),
+                  CircleAction(icon: Icons.add, onTap: () async {
+                    if (product.variants.isEmpty) return;
+                    final messenger = ScaffoldMessenger.of(context);
+                    final done = await context.read<ShopCubit>().add(product.variants.first.id);
+                    messenger.showSnackBar(SnackBar(content: Text(done ? 'Added to cart' : 'Could not add')));
+                  }, filled: true, size: 32),
                 ],
               ),
             ],

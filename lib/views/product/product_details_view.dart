@@ -1,3 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forme/controllers/shop/shop_cubit.dart';
+import 'package:forme/controllers/shop/shop_state.dart';
 import 'package:flutter/material.dart';
 import 'package:forme/core/theme/app_colors.dart';
 import 'package:forme/core/widgets/product_widgets.dart';
@@ -56,7 +59,17 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   children: [
                     CircleAction(icon: Icons.chevron_left, onTap: () => Navigator.maybePop(context)),
                     Text('Product details', style: shopText(17)),
-                    CircleAction(icon: Icons.favorite_border, onTap: () {}),
+                    BlocBuilder<ShopCubit, ShopState>(
+                      builder: (context, state) => AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+                        child: CircleAction(
+                          key: ValueKey(state.isFavorite(widget.product.id)),
+                          icon: state.isFavorite(widget.product.id) ? Icons.favorite : Icons.favorite_border,
+                          onTap: () => context.read<ShopCubit>().toggleFavorite(widget.product.id),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 15),
@@ -83,7 +96,13 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 10, 24, 8),
           child: FilledButton(
-            onPressed: () {},
+            onPressed: variant == null
+                ? null
+                : () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final done = await context.read<ShopCubit>().add(variant.id, _quantity);
+                    messenger.showSnackBar(SnackBar(content: Text(done ? 'Added to cart' : 'Could not add')));
+                  },
             child: Text('Add to Cart  |  \$${widget.product.price * _quantity}'),
           ),
         ),

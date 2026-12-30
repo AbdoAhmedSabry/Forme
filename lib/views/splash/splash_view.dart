@@ -1,3 +1,4 @@
+import 'package:forme/core/widgets/fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -39,7 +40,9 @@ class _SplashViewState extends State<SplashView> {
         body: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Column(
+            child: FadeIn(
+              index: 4,
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
@@ -58,6 +61,7 @@ class _SplashViewState extends State<SplashView> {
                 const SizedBox(height: 13),
                 Text('ROOM FOR BETTER LIVING', style: AppTextStyles.signature),
               ],
+            ),
             ),
           ),
         ),

@@ -35,7 +35,13 @@ class ProductGallery extends StatelessWidget {
               if (show3d && glbUrl != null)
                 ModelViewer(key: ValueKey(glbUrl), src: glbUrl!, cameraControls: true, autoRotate: true)
               else
-                ProductImage(images.isEmpty ? null : images[selected]),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  child: ProductImage(
+                    images.isEmpty ? null : images[selected],
+                    key: ValueKey(images.isEmpty ? null : images[selected]),
+                  ),
+                ),
               if (glbUrl != null)
               Positioned(
                 left: 12,
