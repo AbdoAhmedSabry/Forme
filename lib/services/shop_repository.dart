@@ -1,3 +1,4 @@
+import 'package:forme/core/cache/local_cache.dart';
 import 'package:forme/models/product.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,9 +7,18 @@ const _product = '*, categories(name), product_variants(*)';
 class ShopRepository {
   SupabaseClient get db => Supabase.instance.client;
 
+  String key(String name) => '${db.auth.currentUser?.id}_$name';
+
+  List<Product> cachedFavorites() => LocalCache.readList(key('favorites'))
+      .map((row) => Product.fromMap(row['products']))
+      .toList();
+
+  List<CartItem> cachedCart() => LocalCache.readList(key('cart')).map(CartItem.fromMap).toList();
+
   Future<List<Product>> getFavorites() async {
     final data = await db.from('favorites').select('products($_product)').order('product_id');
-    return data.map((row) => Product.fromMap(row['products'])).toList();
+    await LocalCache.save(key('favorites'), data);
+    return cachedFavorites();
   }
 
   Future<List<CartItem>> getCart() async {
@@ -16,7 +26,8 @@ class ShopRepository {
         .from('cart_items')
         .select('quantity, product_variants(*, products($_product))')
         .order('variant_id');
-    return data.map(CartItem.fromMap).toList();
+    await LocalCache.save(key('cart'), data);
+    return cachedCart();
   }
 
   Future<void> addFavorite(int productId) =>

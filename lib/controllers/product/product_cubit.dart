@@ -9,12 +9,14 @@ class ProductCubit extends Cubit<ProductState> {
   final ProductRepository repository;
 
   Future<void> load() async {
-    emit(ProductLoading());
+    final cached = repository.cached();
+    emit(cached.isEmpty ? ProductLoading() : ProductLoaded(cached));
     try {
-      emit(ProductLoaded(await repository.getProducts()));
+      final products = await repository.getProducts();
+      if (!isClosed) emit(ProductLoaded(products));
     } catch (error) {
       debugPrint('$error');
-      emit(ProductError());
+      if (!isClosed && cached.isEmpty) emit(ProductError());
     }
   }
 }

@@ -1,3 +1,5 @@
+import 'package:forme/views/home/home_view.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:forme/core/widgets/fade_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,7 +24,13 @@ class _SplashViewState extends State<SplashView> {
   @override
   void initState() {
     super.initState();
-    _controller.start(() => Navigator.pushReplacementNamed(context, AppRoutes.onboarding));
+    _controller.start(() {
+      if (Supabase.instance.client.auth.currentUser == null) {
+        Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
+      } else {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeView()));
+      }
+    });
   }
 
   @override

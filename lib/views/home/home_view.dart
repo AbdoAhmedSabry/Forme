@@ -1,3 +1,4 @@
+import 'package:forme/views/profile/profile_view.dart';
 import 'package:forme/controllers/shop/shop_cubit.dart';
 import 'package:forme/core/widgets/fade_in.dart';
 import 'package:forme/core/widgets/skeleton.dart';
@@ -104,6 +105,7 @@ class _HomeViewState extends State<HomeView> {
         onDestinationSelected: (i) {
           if (i == 1) _push(const FavoritesView());
           if (i == 3) _push(const CartView());
+          if (i == 4) _push(const ProfileView());
         },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),

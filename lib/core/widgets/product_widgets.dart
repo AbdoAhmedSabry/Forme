@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:forme/core/cache/file_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:forme/core/theme/app_colors.dart';
 
@@ -15,7 +17,12 @@ class ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     const icon = Center(child: Icon(Icons.chair_outlined, color: AppColors.primary));
     if (url == null) return icon;
-    return Image.network(url!, fit: BoxFit.contain, errorBuilder: (_, __, ___) => icon);
+    return CachedNetworkImage(
+      imageUrl: url!,
+      cacheManager: fileCache,
+      fit: BoxFit.contain,
+      errorWidget: (_, __, ___) => icon,
+    );
   }
 }
 

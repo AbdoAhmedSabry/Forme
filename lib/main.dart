@@ -1,3 +1,4 @@
+import 'package:forme/core/cache/local_cache.dart';
 import 'package:forme/controllers/shop/shop_cubit.dart';
 import 'package:forme/services/shop_repository.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ Future<void> main() async {
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.publishableKey,
   );
+  await LocalCache.init();
   runApp(
     MultiBlocProvider(
       providers: [

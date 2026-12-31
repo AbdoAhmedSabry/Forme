@@ -1,3 +1,4 @@
+import 'package:forme/views/checkout/checkout_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forme/controllers/shop/shop_cubit.dart';
@@ -55,6 +56,11 @@ class CartView extends StatelessWidget {
                     ),
                   const Divider(),
                   Text('Total: \$${state.total}', style: shopText(22)),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CheckoutView())),
+                    child: const Text('Checkout'),
+                  ),
                 ],
               ),
       ),

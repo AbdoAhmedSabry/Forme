@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:model_viewer_plus/model_viewer_plus.dart';
+import 'package:forme/views/product/widgets/model_view.dart';
 import 'package:forme/core/theme/app_colors.dart';
 import 'package:forme/core/widgets/product_widgets.dart';
 
@@ -33,7 +33,7 @@ class ProductGallery extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (show3d && glbUrl != null)
-                ModelViewer(key: ValueKey(glbUrl), src: glbUrl!, cameraControls: true, autoRotate: true)
+                ModelView(glbUrl!, key: ValueKey(glbUrl))
               else
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 350),

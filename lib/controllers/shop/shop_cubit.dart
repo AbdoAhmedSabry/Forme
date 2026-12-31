@@ -9,9 +9,11 @@ class ShopCubit extends Cubit<ShopState> {
   final ShopRepository repository;
 
   Future<void> load() async {
-    emit(ShopState(loading: true));
+    emit(ShopState(favorites: repository.cachedFavorites(), cart: repository.cachedCart()));
     await _run(() async {});
   }
+
+  void reset() => emit(ShopState());
 
   Future<bool> toggleFavorite(int id) => _run(
         () => state.isFavorite(id) ? repository.removeFavorite(id) : repository.addFavorite(id),
