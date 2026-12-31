@@ -1,3 +1,4 @@
+import 'package:forme/views/orders/order_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forme/controllers/order/order_cubit.dart';
@@ -31,7 +32,8 @@ class OrdersView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Order #${order.id} · ${order.status}', style: shopText(16)),
+                            Text('Order #${order.id}', style: shopText(16)),
+                            OrderTracker(order.status),
                             Text('${order.date.day}/${order.date.month}/${order.date.year}'),
                             for (final item in order.items) Text(item),
                             const SizedBox(height: 6),

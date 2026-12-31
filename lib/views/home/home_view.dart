@@ -1,3 +1,5 @@
+import 'package:forme/core/widgets/cart_badge.dart';
+import 'package:forme/views/home/widgets/offers_banner.dart';
 import 'package:forme/views/profile/profile_view.dart';
 import 'package:forme/controllers/shop/shop_cubit.dart';
 import 'package:forme/core/widgets/fade_in.dart';
@@ -29,6 +31,7 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   String _category = 'All';
+  final cartKey = GlobalKey();
 
   @override
   void initState() {
@@ -61,6 +64,8 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(height: 14),
                 SearchFilterBar(onFilter: () {}),
                 const SizedBox(height: 12),
+                const OffersBanner(),
+                const SizedBox(height: 12),
                 CategoryChips(
                   selected: _category,
                   onSelected: (name) => setState(() => _category = name),
@@ -84,7 +89,7 @@ class _HomeViewState extends State<HomeView> {
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
                   ),
-                  children: state.products.where((p) => p.isNew && visible(p)).map((p) => FadeIn(index: p.id % 4, child: ProductCard(product: p, onTap: () => _open(p)))).toList(),
+                  children: state.products.where((p) => p.isNew && visible(p)).map((p) => FadeIn(index: p.id % 4, child: ProductCard(cartKey: cartKey, product: p, onTap: () => _open(p)))).toList(),
                 ),
                 SectionHeading(title: 'Best Seller', action: 'See all', onAction: () {}),
                 ...state.products.where((p) => p.isBestSeller && visible(p)).map((p) => BestSellerTile(product: p, onTap: () => _open(p))),
@@ -107,11 +112,11 @@ class _HomeViewState extends State<HomeView> {
           if (i == 3) _push(const CartView());
           if (i == 4) _push(const ProfileView());
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.favorite_border), label: 'Favorite'),
           NavigationDestination(icon: Icon(Icons.crop_free), label: 'Scan'),
-          NavigationDestination(icon: Icon(Icons.shopping_bag_outlined), label: 'Cart'),
+          NavigationDestination(icon: CartBadge(key: cartKey), selectedIcon: const Icon(Icons.shopping_bag), label: 'Cart'),
           NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
         ],
       ),

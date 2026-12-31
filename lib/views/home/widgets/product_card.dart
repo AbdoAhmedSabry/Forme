@@ -1,3 +1,4 @@
+import 'package:forme/core/widgets/fly_to_cart.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forme/controllers/shop/shop_cubit.dart';
 import 'package:flutter/material.dart';
@@ -6,10 +7,11 @@ import 'package:forme/core/widgets/product_widgets.dart';
 import 'package:forme/models/product.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product, required this.onTap});
+  const ProductCard({super.key, required this.product, required this.onTap, required this.cartKey});
 
   final Product product;
   final VoidCallback onTap;
+  final GlobalKey cartKey;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,7 @@ class ProductCard extends StatelessWidget {
                   CircleAction(icon: Icons.add, onTap: () async {
                     if (product.variants.isEmpty) return;
                     final messenger = ScaffoldMessenger.of(context);
+                    flyToCart(context, cartKey, product.image);
                     final done = await context.read<ShopCubit>().add(product.variants.first.id);
                     messenger.showSnackBar(SnackBar(content: Text(done ? 'Added to cart' : 'Could not add')));
                   }, filled: true, size: 32),
