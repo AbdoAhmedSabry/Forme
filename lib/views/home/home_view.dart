@@ -1,8 +1,11 @@
+import 'package:forme/models/product_filter.dart';
+import 'package:forme/views/home/widgets/filter_sheet.dart';
+import 'package:forme/views/products/all_products_view.dart';
+import 'package:forme/views/products/product_grid.dart';
 import 'package:forme/core/widgets/cart_badge.dart';
 import 'package:forme/views/home/widgets/offers_banner.dart';
 import 'package:forme/views/profile/profile_view.dart';
 import 'package:forme/controllers/shop/shop_cubit.dart';
-import 'package:forme/core/widgets/fade_in.dart';
 import 'package:forme/core/widgets/skeleton.dart';
 import 'package:forme/views/cart/cart_view.dart';
 import 'package:forme/views/favorites/favorites_view.dart';
@@ -18,7 +21,6 @@ import 'package:forme/views/product/product_details_view.dart';
 import 'package:forme/views/home/widgets/best_seller_tile.dart';
 import 'package:forme/views/home/widgets/category_chips.dart';
 import 'package:forme/views/home/widgets/home_header.dart';
-import 'package:forme/views/home/widgets/product_card.dart';
 import 'package:forme/views/home/widgets/search_filter_bar.dart';
 import 'package:forme/views/home/widgets/section_heading.dart';
 
@@ -30,8 +32,33 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  String _category = 'All';
+  ProductFilter filter = const ProductFilter();
+  final search = TextEditingController();
   final cartKey = GlobalKey();
+
+  void update({String? query, String? category}) => setState(() => filter = ProductFilter(
+        query: query ?? filter.query,
+        category: category ?? filter.category,
+        sort: filter.sort,
+        maxPrice: filter.maxPrice,
+      ));
+
+  Future<void> openFilter() async {
+    final result = await showModalBottomSheet<(ProductSort, num?)>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => FilterSheet(sort: filter.sort, maxPrice: filter.maxPrice),
+    );
+    if (result == null || !mounted) return;
+    setState(() => filter = ProductFilter(query: filter.query, category: filter.category, sort: result.$1, maxPrice: result.$2));
+  }
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -48,7 +75,6 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    bool visible(Product p) => _category == 'All' || p.category == _category;
 
     return BlocProvider(
       create: (_) => ProductCubit(ProductRepository())..load(),
@@ -62,14 +88,14 @@ class _HomeViewState extends State<HomeView> {
               children: [
                 const HomeHeader(),
                 const SizedBox(height: 14),
-                SearchFilterBar(onFilter: () {}),
+                SearchFilterBar(controller: search, onChanged: (text) => update(query: text), onFilter: openFilter),
                 const SizedBox(height: 12),
-                const OffersBanner(),
-                const SizedBox(height: 12),
+                if (!filter.searching) ...const [OffersBanner(), SizedBox(height: 12)],
                 CategoryChips(
-                  selected: _category,
-                  onSelected: (name) => setState(() => _category = name),
+                  selected: filter.category,
+                  onSelected: (name) => update(category: name),
                 ),
+                const SizedBox(height: 12),
                 BlocBuilder<ProductCubit, ProductState>(
                   builder: (context, state) => switch (state) {
                     ProductLoading() => const Skeleton(),
@@ -77,22 +103,22 @@ class _HomeViewState extends State<HomeView> {
                         onPressed: context.read<ProductCubit>().load,
                         child: const Text('Could not load products. Try again'),
                       ),
+                    ProductLoaded() when filter.searching => ProductGrid(products: filter.apply(state.products), cartKey: cartKey),
                     ProductLoaded() => Column(
                         children: [
-                SectionHeading(title: 'New arrivals', action: 'View all', onAction: () {}),
-                GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 220,
-                    mainAxisExtent: 264,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                  ),
-                  children: state.products.where((p) => p.isNew && visible(p)).map((p) => FadeIn(index: p.id % 4, child: ProductCard(cartKey: cartKey, product: p, onTap: () => _open(p)))).toList(),
-                ),
-                SectionHeading(title: 'Best Seller', action: 'See all', onAction: () {}),
-                ...state.products.where((p) => p.isBestSeller && visible(p)).map((p) => BestSellerTile(product: p, onTap: () => _open(p))),
+                          SectionHeading(
+                            title: 'New arrivals',
+                            action: 'View all',
+                            onAction: () => _push(AllProductsView(title: 'New arrivals', products: state.products.where((p) => p.isNew).toList())),
+                          ),
+                          ProductGrid(products: filter.apply(state.products).where((p) => p.isNew).toList(), cartKey: cartKey),
+                          SectionHeading(
+                            title: 'Best Seller',
+                            action: 'See all',
+                            onAction: () => _push(AllProductsView(title: 'Best Seller', products: state.products.where((p) => p.isBestSeller).toList())),
+                          ),
+                          for (final product in filter.apply(state.products).where((p) => p.isBestSeller))
+                            BestSellerTile(product: product, onTap: () => _open(product)),
                         ],
                       ),
                   },
